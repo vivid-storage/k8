@@ -21,11 +21,13 @@ def list_all_pods():
         configuration = client.Configuration()
         configuration.host = f"https://{k8s_host}:{k8s_port}"
         configuration.verify_ssl = False
+        # Content pods can't reach the API server, so a call would otherwise hang with no error to display.
+        configuration.retries = 0
         api_client = client.ApiClient(configuration)
         v1 = client.CoreV1Api(api_client)
     else:
         v1 = client.CoreV1Api()
-    ret = v1.list_pod_for_all_namespaces(watch=False)
+    ret = v1.list_pod_for_all_namespaces(watch=False, _request_timeout=5)
     return ret.items
 
 
